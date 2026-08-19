@@ -1,5 +1,6 @@
 export const ROUTES = {
   HOME: '/',
+  LANDING: '/landing',
   PROFILES: '/profiles',
   PROFILE_NEW: '/profiles/new',
   PROFILE_EDIT: (id: string) => `/profiles/${id}/edit`,
@@ -15,4 +16,11 @@ export const ROUTES = {
   EXPORT: '/export',
   SETTINGS: '/settings',
   DASHBOARD: '/dashboard',
+  ADMIN_LOGIN: '/admin/login',
+  ADMIN_DASHBOARD: '/admin/dashboard',
+  PARENT_LOGIN: '/parent/login',
+  PARENT_DASHBOARD: '/parent/dashboard',
+  CHILD_DASHBOARD: '/child-dashboard',
+  CHILD_QUIZ: (quizId: string) => `/child-quiz/${quizId}`,
+  WEEKLY_REPORT: '/weekly-report',
 } as const;

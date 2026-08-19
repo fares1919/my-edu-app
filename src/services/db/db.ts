@@ -77,6 +77,19 @@ export async function getDb(): Promise<IDBPDatabase<DbSchema>> {
         exportStore.createIndex('by_generatedAt', 'generatedAt');
         exportStore.createIndex('by_profileId_generatedAt', ['profileId', 'generatedAt']);
       }
+
+      // admins (v2)
+      if (!db.objectStoreNames.contains('admins')) {
+        const adminStore = db.createObjectStore('admins', { keyPath: 'id' });
+        adminStore.createIndex('by_username', 'username', { unique: true });
+      }
+
+      // parents (v2)
+      if (!db.objectStoreNames.contains('parents')) {
+        const parentStore = db.createObjectStore('parents', { keyPath: 'id' });
+        parentStore.createIndex('by_code', 'code', { unique: true });
+        parentStore.createIndex('by_isActive', 'isActive');
+      }
     },
   });
 

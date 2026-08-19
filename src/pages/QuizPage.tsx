@@ -12,6 +12,7 @@ import { useQuizTimer } from '../hooks/useQuizTimer';
 import { AbandonModal } from '../components/modals/AbandonModal';
 import { ChoiceButton } from '../components/ui/ChoiceButton';
 import { FeedbackPanel } from '../components/ui/FeedbackPanel';
+import { Clock, ArrowLeft } from '../components/ui/Icons';
 
 export function QuizPage() {
   const { quizId } = useParams<{ quizId: string }>();
@@ -239,7 +240,7 @@ export function QuizPage() {
           className="btn btn-ghost btn-sm"
           onClick={() => setShowAbandonConfirm(true)}
         >
-          ← خروج
+          <ArrowLeft size={16} style={{ verticalAlign: 'middle' }} /> خروج
         </button>
       </div>
 
@@ -257,8 +258,11 @@ export function QuizPage() {
             : `السؤال ${answeredCount + 1} من ${totalCount}`}
         </span>
         {!isFinished && (
-          <span
+          <div
             style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
               fontFamily: 'monospace',
               fontSize: '0.9rem',
               fontWeight: timeLeft <= 10 ? 700 : 400,
@@ -266,10 +270,21 @@ export function QuizPage() {
                 ? 'var(--accent-error)'
                 : 'var(--text-tertiary)',
               transition: 'color 0.3s ease',
+              padding: timeLeft <= 10 ? '4px 10px' : '0',
+              borderRadius: timeLeft <= 10 ? 'var(--radius-md)' : '0',
+              background: timeLeft <= 10 ? 'var(--error-bg)' : 'transparent',
             }}
           >
-            {timeLeft} ثانية
-          </span>
+            <Clock
+              size={18}
+              style={{
+                color: timeLeft <= 10 ? 'var(--accent-error)' : 'var(--text-tertiary)',
+                animation: timeLeft <= 10 ? 'pulse 1s ease-in-out infinite' : 'none',
+              }}
+            />
+            <span>{timeLeft}</span>
+            <span style={{ fontSize: '0.8rem', marginRight: '2px' }}>ثانية</span>
+          </div>
         )}
       </div>
 

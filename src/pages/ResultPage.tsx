@@ -8,6 +8,22 @@ import type { Quiz } from '../types/quiz';
 import { ROUTES } from '../constants/routes';
 import { formatDuration } from '../utils/formatters';
 import { ScoreCircle } from '../components/ui/ScoreCircle';
+import {
+  Trophy,
+  Star,
+  Check,
+  X,
+  Clock,
+  BookOpen,
+  Award,
+  TrendingUp,
+  Target,
+  CheckCircle,
+  XCircle,
+  BarChart3,
+  ArrowLeft,
+  RefreshCw,
+} from '../components/ui/Icons';
 
 /* ──────────────────────────────────────────────
    Confetti particles (lightweight, CSS-only)
@@ -97,26 +113,85 @@ function PerformanceTimeline({ answers }: { answers: SessionAnswer[] }) {
 }
 
 /* ──────────────────────────────────────────────
-   Stat line component
+   Modern Stat Card (icon + value + label)
    ────────────────────────────────────────────── */
-function StatLine({ label, value, delay }: { label: string; value: string; delay: number }) {
+interface StatCardProps {
+  icon: React.ReactNode;
+  label: string;
+  value: string;
+  color?: string;
+  delay?: number;
+}
+
+function StatCard({ icon, label, value, color, delay = 0 }: StatCardProps) {
   return (
     <div
-      className={`stagger-${delay}`}
       style={{
         display: 'flex',
-        justifyContent: 'space-between',
         alignItems: 'center',
-        padding: '10px 0',
-        borderBottom: '1px solid var(--border-light, #EEF0F4)',
+        gap: '14px',
+        padding: '14px 16px',
+        borderRadius: 'var(--radius-xl, 16px)',
+        background: 'var(--surface-card)',
+        border: '1px solid var(--border-light, #EEF0F4)',
+        transition: 'transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease',
+        animation: `slideUp 0.4s ease-out ${delay}s both`,
+        cursor: 'default',
+      }}
+      onMouseEnter={(e) => {
+        const el = e.currentTarget as HTMLDivElement;
+        el.style.transform = 'translateY(-2px)';
+        el.style.boxShadow = 'var(--shadow-elevated, 0 8px 24px rgba(0,0,0,0.08))';
+        el.style.borderColor = 'var(--accent-primary)';
+      }}
+      onMouseLeave={(e) => {
+        const el = e.currentTarget as HTMLDivElement;
+        el.style.transform = '';
+        el.style.boxShadow = '';
+        el.style.borderColor = '';
       }}
     >
-      <span style={{ color: 'var(--text-secondary, #515968)', fontSize: '0.9rem' }}>
-        {label}
-      </span>
-      <span style={{ color: 'var(--text-primary, #161A20)', fontWeight: 600, fontSize: '0.95rem' }}>
-        {value}
-      </span>
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          width: 42,
+          height: 42,
+          borderRadius: 'var(--radius-lg, 12px)',
+          background: color
+            ? `${color}18`
+            : 'var(--accent-primary-bg, rgba(42,114,230,0.1))',
+          color: color || 'var(--accent-primary)',
+          flexShrink: 0,
+        }}
+      >
+        {icon}
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+        <span
+          style={{
+            fontSize: '0.75rem',
+            fontWeight: 500,
+            color: 'var(--text-tertiary, #8E96A3)',
+            textTransform: 'uppercase',
+            letterSpacing: '0.04em',
+            marginBottom: 2,
+          }}
+        >
+          {label}
+        </span>
+        <span
+          style={{
+            fontSize: '1rem',
+            fontWeight: 700,
+            color: 'var(--text-primary, #161A20)',
+            lineHeight: 1.2,
+          }}
+        >
+          {value}
+        </span>
+      </div>
     </div>
   );
 }
@@ -177,7 +252,7 @@ export function ResultPage() {
     );
   }
 
-  const medalEmoji = session.score >= 90 ? '🥇' : session.score >= 75 ? '🥈' : session.score >= 50 ? '🥉' : null;
+  const medalLevel = session.score >= 90 ? 'gold' : session.score >= 75 ? 'silver' : session.score >= 50 ? 'bronze' : null;
   const showConfetti = session.score >= 90;
 
   // Subject label
@@ -187,20 +262,31 @@ export function ResultPage() {
       ? quiz.subject.charAt(0).toUpperCase() + quiz.subject.slice(1)
       : '—';
 
-  // Stats lines
-  const stats = [
-    { label: 'المادة', value: subjectLabel },
-    { label: 'عدد الأسئلة', value: `${session.totalQuestions}` },
-    { label: 'صحيح', value: `${session.correctCount}`, color: 'var(--accent-success)' },
-    { label: 'خطأ', value: `${session.wrongCount}`, color: 'var(--accent-error)' },
-    { label: 'المدة الإجمالية', value: formatDuration(session.totalDuration) },
-    { label: 'المعدل لكل سؤال', value: `${session.averageTimePerQuestion} ثانية` },
-  ];
-
   // Accuracy percentage
   const accuracy = session.totalQuestions > 0
     ? Math.round((session.correctCount / session.totalQuestions) * 100)
     : 0;
+
+  // Medal color mapping
+  const medalColors: Record<string, string> = {
+    gold: '#FFC24D',
+    silver: '#B0B8C5',
+    bronze: '#CD7F32',
+  };
+
+  // Encourager message
+  const messageConfig = (() => {
+    if (session.score >= 90) {
+      return { text: 'ممتاز! أداء رائع', icon: <Star size={22} />, color: 'var(--accent-success)' };
+    }
+    if (session.score >= 75) {
+      return { text: 'جيد جداً! عمل مشرف', icon: <CheckCircle size={22} />, color: 'var(--accent-secondary)' };
+    }
+    if (session.score >= 50) {
+      return { text: 'يمكنك التحسن أكثر', icon: <TrendingUp size={22} />, color: 'var(--accent-secondary)' };
+    }
+    return { text: 'حاول مرة أخرى لتتحسن', icon: <BookOpen size={22} />, color: 'var(--accent-primary)' };
+  })();
 
   return (
     <>
@@ -226,19 +312,30 @@ export function ResultPage() {
             background: 'linear-gradient(135deg, var(--surface-card) 0%, var(--surface-elevated) 100%)',
             boxShadow: 'var(--shadow-elevated)',
             borderRadius: 'var(--radius-xl, 24px)',
+            position: 'relative',
+            overflow: 'hidden',
           }}
         >
-          {/* Medal */}
-          {medalEmoji && (
+          {/* Medal / Trophy */}
+          {medalLevel && (
             <div
               style={{
-                fontSize: '3.2rem',
                 marginBottom: '8px',
                 animation: 'scaleIn 0.5s ease-out 0.2s both',
-                filter: 'drop-shadow(0 2px 8px rgba(0,0,0,0.1))',
+                filter: 'drop-shadow(0 2px 12px rgba(0,0,0,0.12))',
+                display: 'flex',
+                justifyContent: 'center',
               }}
             >
-              {medalEmoji}
+              {medalLevel === 'gold' ? (
+                <Trophy size={56} color={medalColors.gold} fill={medalColors.gold} />
+              ) : (
+                <Award
+                  size={56}
+                  color={medalColors[medalLevel]}
+                  fill={medalColors[medalLevel]}
+                />
+              )}
             </div>
           )}
 
@@ -254,23 +351,22 @@ export function ResultPage() {
             <ScoreCircle score={session.score} size={170} />
           </div>
 
-          {/* Message */}
-          <p
+          {/* Encourager message */}
+          <div
             className="stagger-2"
             style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '8px',
               margin: '6px 0 0',
               fontSize: '0.95rem',
-              color: 'var(--text-secondary, #515968)',
+              fontWeight: 500,
+              color: messageConfig.color,
             }}
           >
-            {session.score >= 90
-              ? 'ممتاز! أداء رائع 🎉'
-              : session.score >= 75
-                ? 'جيد جداً! عمل مشرف 👍'
-                : session.score >= 50
-                  ? 'يمكنك التحسن أكثر 💪'
-                  : 'حاول مرة أخرى لتتحسن 📚'}
-          </p>
+            {messageConfig.icon}
+            <span>{messageConfig.text}</span>
+          </div>
         </div>
 
         {/* ── Performance Timeline ── */}
@@ -285,23 +381,47 @@ export function ResultPage() {
                 fontSize: '0.9rem',
                 fontWeight: 600,
                 color: 'var(--text-primary)',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
               }}
             >
+              <BarChart3 size={18} />
               أداء الأسئلة
             </h3>
             <div
               style={{
                 display: 'flex',
                 justifyContent: 'center',
-                gap: '8px',
+                gap: '14px',
                 marginBottom: '8px',
               }}
             >
-              <span style={{ fontSize: '0.8rem', color: 'var(--accent-success)', fontWeight: 500 }}>
-                ● {session.correctCount} صحيح
+              <span
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  fontSize: '0.8rem',
+                  color: 'var(--accent-success)',
+                  fontWeight: 500,
+                }}
+              >
+                <CheckCircle size={14} />
+                {session.correctCount} صحيح
               </span>
-              <span style={{ fontSize: '0.8rem', color: 'var(--accent-error)', fontWeight: 500 }}>
-                ● {session.wrongCount} خطأ
+              <span
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  fontSize: '0.8rem',
+                  color: 'var(--accent-error)',
+                  fontWeight: 500,
+                }}
+              >
+                <XCircle size={14} />
+                {session.wrongCount} خطأ
               </span>
             </div>
             <PerformanceTimeline answers={answers} />
@@ -311,37 +431,80 @@ export function ResultPage() {
                 fontSize: '0.75rem',
                 color: 'var(--text-tertiary)',
                 textAlign: 'center',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '5px',
               }}
             >
+              <Target size={12} />
               الدقة: {accuracy}%
             </p>
           </div>
         )}
 
-        {/* ── Statistics Card ── */}
+        {/* ── Statistics Cards Grid ── */}
         <div
           className="card stagger-3"
           style={{ padding: '16px 20px' }}
         >
           <h3
             style={{
-              margin: '0 0 8px',
+              margin: '0 0 14px',
               fontSize: '0.9rem',
               fontWeight: 600,
               color: 'var(--text-primary)',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
             }}
           >
+            <BarChart3 size={18} />
             الإحصائيات
           </h3>
-          <div>
-            {stats.map((stat, idx) => (
-              <StatLine
-                key={stat.label}
-                label={stat.label}
-                value={stat.value}
-                delay={idx + 1}
-              />
-            ))}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            <StatCard
+              icon={<BookOpen size={20} />}
+              label="المادة"
+              value={subjectLabel}
+              color="var(--accent-primary)"
+              delay={0.05}
+            />
+            <StatCard
+              icon={<BarChart3 size={20} />}
+              label="عدد الأسئلة"
+              value={`${session.totalQuestions}`}
+              color="var(--accent-secondary, #E8860A)"
+              delay={0.1}
+            />
+            <StatCard
+              icon={<Check size={20} />}
+              label="صحيح"
+              value={`${session.correctCount}`}
+              color="var(--accent-success, #1FA65C)"
+              delay={0.15}
+            />
+            <StatCard
+              icon={<X size={20} />}
+              label="خطأ"
+              value={`${session.wrongCount}`}
+              color="var(--accent-error, #DB3B3B)"
+              delay={0.2}
+            />
+            <StatCard
+              icon={<Clock size={20} />}
+              label="المدة الإجمالية"
+              value={formatDuration(session.totalDuration)}
+              color="var(--accent-primary)"
+              delay={0.25}
+            />
+            <StatCard
+              icon={<Target size={20} />}
+              label="المعدل لكل سؤال"
+              value={`${session.averageTimePerQuestion} ثانية`}
+              color="var(--accent-secondary, #E8860A)"
+              delay={0.3}
+            />
           </div>
         </div>
 
@@ -357,30 +520,44 @@ export function ResultPage() {
                 fontSize: '0.9rem',
                 fontWeight: 600,
                 color: 'var(--text-primary)',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
               }}
             >
+              <TrendingUp size={18} />
               تفصيل النتائج
             </h3>
 
             {/* Accuracy bar */}
-            <div style={{ marginBottom: '12px' }}>
+            <div style={{ marginBottom: '14px' }}>
               <div
                 style={{
                   display: 'flex',
                   justifyContent: 'space-between',
                   fontSize: '0.8rem',
-                  marginBottom: '4px',
+                  marginBottom: '5px',
                 }}
               >
-                <span style={{ color: 'var(--text-secondary)' }}>نسبة النجاح</span>
-                <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>
+                <span
+                  style={{
+                    color: 'var(--text-secondary)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '5px',
+                  }}
+                >
+                  <Target size={13} />
+                  نسبة النجاح
+                </span>
+                <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>
                   {accuracy}%
                 </span>
               </div>
               <div
                 style={{
                   width: '100%',
-                  height: 8,
+                  height: 10,
                   background: 'var(--border-light, #EEF0F4)',
                   borderRadius: 'var(--radius-full)',
                   overflow: 'hidden',
@@ -392,10 +569,10 @@ export function ResultPage() {
                     height: '100%',
                     borderRadius: 'var(--radius-full)',
                     background: accuracy >= 75
-                      ? 'var(--accent-success)'
+                      ? 'linear-gradient(90deg, var(--accent-success), #4ADE80)'
                       : accuracy >= 50
-                        ? 'var(--accent-secondary)'
-                        : 'var(--accent-error)',
+                        ? 'linear-gradient(90deg, var(--accent-secondary), #FBBF24)'
+                        : 'linear-gradient(90deg, var(--accent-error), #F87171)',
                     transition: 'width 1s ease-out',
                     animation: 'slideUp 0.8s ease-out 0.3s both',
                   }}
@@ -408,18 +585,38 @@ export function ResultPage() {
               style={{
                 display: 'grid',
                 gridTemplateColumns: '1fr 1fr',
-                gap: '10px',
+                gap: '12px',
               }}
             >
               <div
                 style={{
-                  background: 'var(--success-bg, #E8F7EE)',
-                  borderRadius: 'var(--radius-lg)',
-                  padding: '14px',
+                  background: 'linear-gradient(135deg, var(--success-bg, #E8F7EE), #D4F0DF)',
+                  borderRadius: 'var(--radius-xl, 16px)',
+                  padding: '18px 14px',
                   textAlign: 'center',
                   animation: 'scaleIn 0.4s ease-out 0.4s both',
+                  transition: 'transform 0.25s ease, box-shadow 0.25s ease',
+                }}
+                onMouseEnter={(e) => {
+                  const el = e.currentTarget as HTMLDivElement;
+                  el.style.transform = 'translateY(-2px)';
+                  el.style.boxShadow = '0 4px 12px rgba(31,166,92,0.15)';
+                }}
+                onMouseLeave={(e) => {
+                  const el = e.currentTarget as HTMLDivElement;
+                  el.style.transform = '';
+                  el.style.boxShadow = '';
                 }}
               >
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'center',
+                    marginBottom: '6px',
+                  }}
+                >
+                  <CheckCircle size={24} color="var(--success-text, #16874A)" />
+                </div>
                 <div
                   style={{
                     fontSize: '1.6rem',
@@ -429,19 +626,46 @@ export function ResultPage() {
                 >
                   {session.correctCount}
                 </div>
-                <div style={{ fontSize: '0.8rem', color: 'var(--success-text, #16874A)' }}>
+                <div
+                  style={{
+                    fontSize: '0.8rem',
+                    fontWeight: 500,
+                    color: 'var(--success-text, #16874A)',
+                    marginTop: 2,
+                  }}
+                >
                   صحيح
                 </div>
               </div>
               <div
                 style={{
-                  background: 'var(--error-bg, #FDECEC)',
-                  borderRadius: 'var(--radius-lg)',
-                  padding: '14px',
+                  background: 'linear-gradient(135deg, var(--error-bg, #FDECEC), #F8D7D7)',
+                  borderRadius: 'var(--radius-xl, 16px)',
+                  padding: '18px 14px',
                   textAlign: 'center',
                   animation: 'scaleIn 0.4s ease-out 0.5s both',
+                  transition: 'transform 0.25s ease, box-shadow 0.25s ease',
+                }}
+                onMouseEnter={(e) => {
+                  const el = e.currentTarget as HTMLDivElement;
+                  el.style.transform = 'translateY(-2px)';
+                  el.style.boxShadow = '0 4px 12px rgba(219,59,59,0.15)';
+                }}
+                onMouseLeave={(e) => {
+                  const el = e.currentTarget as HTMLDivElement;
+                  el.style.transform = '';
+                  el.style.boxShadow = '';
                 }}
               >
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'center',
+                    marginBottom: '6px',
+                  }}
+                >
+                  <XCircle size={24} color="var(--error-text, #B92C2C)" />
+                </div>
                 <div
                   style={{
                     fontSize: '1.6rem',
@@ -451,7 +675,14 @@ export function ResultPage() {
                 >
                   {session.wrongCount}
                 </div>
-                <div style={{ fontSize: '0.8rem', color: 'var(--error-text, #B92C2C)' }}>
+                <div
+                  style={{
+                    fontSize: '0.8rem',
+                    fontWeight: 500,
+                    color: 'var(--error-text, #B92C2C)',
+                    marginTop: 2,
+                  }}
+                >
                   خطأ
                 </div>
               </div>
@@ -466,80 +697,101 @@ export function ResultPage() {
         >
           {quiz && (
             <button
-              className="btn btn-primary"
               onClick={() => navigate(`/quiz/${quiz.id}`)}
               style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '10px',
                 padding: '14px 24px',
                 fontSize: '1rem',
                 fontWeight: 600,
-                borderRadius: 'var(--radius-lg)',
+                borderRadius: 'var(--radius-lg, 14px)',
                 background: 'var(--action-primary-bg)',
                 color: 'var(--action-primary-text)',
                 border: 'none',
                 cursor: 'pointer',
                 transition: 'transform 0.2s ease, box-shadow 0.2s ease',
+                width: '100%',
+                textAlign: 'center',
               }}
               onMouseEnter={(e) => {
-                (e.currentTarget as HTMLButtonElement).style.transform = 'translateY(-2px)';
-                (e.currentTarget as HTMLButtonElement).style.boxShadow = 'var(--shadow-elevated)';
+                const el = e.currentTarget as HTMLButtonElement;
+                el.style.transform = 'translateY(-2px)';
+                el.style.boxShadow = 'var(--shadow-elevated, 0 8px 24px rgba(0,0,0,0.12))';
               }}
               onMouseLeave={(e) => {
-                (e.currentTarget as HTMLButtonElement).style.transform = '';
-                (e.currentTarget as HTMLButtonElement).style.boxShadow = '';
+                const el = e.currentTarget as HTMLButtonElement;
+                el.style.transform = '';
+                el.style.boxShadow = '';
               }}
             >
+              <RefreshCw size={18} />
               إعادة الاختبار
             </button>
           )}
 
           <Link
             to={ROUTES.REVIEW(session.id)}
-            className="btn btn-ghost"
             style={{
-              textAlign: 'center',
-              textDecoration: 'none',
-              display: 'block',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '10px',
               padding: '12px 24px',
               fontSize: '0.95rem',
-              fontWeight: 500,
-              borderRadius: 'var(--radius-lg)',
-              border: '1px solid var(--border-default)',
+              fontWeight: 600,
+              borderRadius: 'var(--radius-lg, 14px)',
+              border: '1px solid var(--border-default, #DDE1E7)',
               color: 'var(--text-primary)',
               background: 'var(--surface-card)',
-              transition: 'background 0.2s ease, border-color 0.2s ease',
+              textDecoration: 'none',
+              transition: 'transform 0.2s ease, background 0.2s ease, border-color 0.2s ease',
+              width: '100%',
+              textAlign: 'center',
             }}
             onMouseEnter={(e) => {
-              (e.currentTarget as HTMLElement).style.background = 'var(--nav-hover-bg)';
-              (e.currentTarget as HTMLElement).style.borderColor = 'var(--accent-primary)';
+              const el = e.currentTarget as HTMLElement;
+              el.style.background = 'var(--nav-hover-bg)';
+              el.style.borderColor = 'var(--accent-primary)';
+              el.style.transform = 'translateY(-1px)';
             }}
             onMouseLeave={(e) => {
-              (e.currentTarget as HTMLElement).style.background = '';
-              (e.currentTarget as HTMLElement).style.borderColor = '';
+              const el = e.currentTarget as HTMLElement;
+              el.style.background = '';
+              el.style.borderColor = '';
+              el.style.transform = '';
             }}
           >
-            📖 مراجعة الإجابات مع الشرح
+            <BookOpen size={18} />
+            مراجعة الإجابات مع الشرح
           </Link>
 
           <Link
             to={ROUTES.EXAMS}
-            className="btn btn-ghost"
             style={{
-              textAlign: 'center',
-              textDecoration: 'none',
-              display: 'block',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '8px',
               padding: '10px 24px',
               fontSize: '0.9rem',
+              fontWeight: 500,
               color: 'var(--accent-primary)',
-              borderRadius: 'var(--radius-lg)',
+              borderRadius: 'var(--radius-lg, 14px)',
+              textDecoration: 'none',
               transition: 'background 0.2s ease',
+              width: '100%',
+              textAlign: 'center',
             }}
             onMouseEnter={(e) => {
-              (e.currentTarget as HTMLElement).style.background = 'var(--action-ghost-hover)';
+              (e.currentTarget as HTMLElement).style.background = 'var(--action-ghost-hover, rgba(42,114,230,0.06))';
             }}
             onMouseLeave={(e) => {
               (e.currentTarget as HTMLElement).style.background = 'transparent';
             }}
           >
+            <ArrowLeft size={16} />
             العودة للاختبارات
           </Link>
         </div>
@@ -560,6 +812,9 @@ export function ResultPage() {
               color: 'var(--text-tertiary)',
               textDecoration: 'none',
               fontSize: '0.85rem',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '5px',
               transition: 'color 0.2s ease',
             }}
             onMouseEnter={(e) => {
@@ -569,6 +824,7 @@ export function ResultPage() {
               (e.currentTarget as HTMLElement).style.color = '';
             }}
           >
+            <BarChart3 size={14} />
             عرض الإحصائيات
           </Link>
           <Link
@@ -577,6 +833,9 @@ export function ResultPage() {
               color: 'var(--text-tertiary)',
               textDecoration: 'none',
               fontSize: '0.85rem',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '5px',
               transition: 'color 0.2s ease',
             }}
             onMouseEnter={(e) => {
@@ -586,6 +845,7 @@ export function ResultPage() {
               (e.currentTarget as HTMLElement).style.color = '';
             }}
           >
+            <Award size={14} />
             الميداليات
           </Link>
         </div>

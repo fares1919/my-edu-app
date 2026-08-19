@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useProfilesStore } from '../stores/profiles.store';
+import { useAuthStore } from '../stores/auth.store';
 import type { Profile, ProfileFormData } from '../types/profile';
 import { LEVELS, LEVEL_LABELS } from '../constants/levels';
 
@@ -9,9 +10,15 @@ const AVATARS = ['🎓', '🌟', '🐱', '🦊', '🐼', '🦁', '🐯', '🐸']
 export function ProfilesPage() {
   const navigate = useNavigate();
   const { profiles, activeProfile, loadProfiles, createProfile, updateProfile, deleteProfile, selectProfile } = useProfilesStore();
+  const parentSession = useAuthStore((s) => s.parentSession);
   const [showForm, setShowForm] = useState(false);
   const [editingProfile, setEditingProfile] = useState<Profile | null>(null);
-  const [formData, setFormData] = useState<ProfileFormData>({ name: '', level: '1_ابتدائي', avatar: AVATARS[0] });
+  const [formData, setFormData] = useState<ProfileFormData>({
+    name: '',
+    level: '1_ابتدائي',
+    avatar: AVATARS[0],
+    parentCode: parentSession?.code || undefined,
+  });
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
 
   useEffect(() => {
@@ -35,7 +42,7 @@ export function ProfilesPage() {
   const resetForm = () => {
     setShowForm(false);
     setEditingProfile(null);
-    setFormData({ name: '', level: '1_ابتدائي', avatar: AVATARS[0] });
+    setFormData({ name: '', level: '1_ابتدائي', avatar: AVATARS[0], parentCode: parentSession?.code || undefined });
   };
 
   const startEdit = (profile: Profile) => {

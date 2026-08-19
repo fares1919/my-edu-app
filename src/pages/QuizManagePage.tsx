@@ -1,10 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useProfilesStore } from '../stores/profiles.store';
 import { quizRepo } from '../services/db/repositories/quizzes.repo';
 import { questionRepo } from '../services/db/repositories/questions.repo';
 import { getDb } from '../services/db/db';
-import { LEVELS, LEVEL_LABELS } from '../constants/levels';
+import { LEVEL_LABELS } from '../constants/levels';
 import { ALL_SUBJECTS, SUBJECT_LABELS } from '../constants/subjects';
 import { generateId } from '../utils/ids';
 import { nowISO } from '../utils/dates';
@@ -16,6 +16,7 @@ import type { Question } from '../types/question';
 export function QuizManagePage() {
   const navigate = useNavigate();
   const activeProfile = useProfilesStore((s) => s.activeProfile);
+  const profiles = useProfilesStore((s) => s.profiles);
 
   // Data
   const [quizzes, setQuizzes] = useState<Quiz[]>([]);
@@ -32,6 +33,12 @@ export function QuizManagePage() {
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
   const [deleteQConfirm, setDeleteQConfirm] = useState<string | null>(null);
   const [seedMessage, setSeedMessage] = useState<string | null>(null);
+
+  // Niveaux provenant uniquement des profils créés
+  const profileLevels = useMemo(() => {
+    const levels = profiles.map(p => p.level);
+    return [...new Set(levels)].sort();
+  }, [profiles]);
 
   // ── Data loading ────────────────────────────────────────────
 
@@ -164,7 +171,7 @@ export function QuizManagePage() {
           style={{ width: 'auto', minWidth: '180px' }}
         >
           <option value="">كل المستويات</option>
-          {LEVELS.map(l => <option key={l} value={l}>{LEVEL_LABELS[l]}</option>)}
+          {profileLevels.map(l => <option key={l} value={l}>{LEVEL_LABELS[l]}</option>)}
         </select>
         <select
           value={filterSubject}

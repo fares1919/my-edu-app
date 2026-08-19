@@ -9,15 +9,17 @@ interface UiState {
   setFontSize: (size: 'normal' | 'large' | 'dyslexic') => void;
   setAnimationsEnabled: (enabled: boolean) => void;
   toggleSidebar: () => void;
+  closeSidebar: () => void;
 }
 
 export const useUiStore = create<UiState>((set) => ({
   theme: 'light',
   fontSize: 'normal',
   animationsEnabled: true,
-  sidebarOpen: true,
+  sidebarOpen: false,
   setTheme: (theme) => set({ theme }),
   setFontSize: (fontSize) => set({ fontSize }),
   setAnimationsEnabled: (animationsEnabled) => set({ animationsEnabled }),
   toggleSidebar: () => set((s) => ({ sidebarOpen: !s.sidebarOpen })),
+  closeSidebar: () => set({ sidebarOpen: false }),
 }));

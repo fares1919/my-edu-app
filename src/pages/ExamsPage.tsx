@@ -1,19 +1,33 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useProfilesStore } from '../stores/profiles.store';
 import { useQuizzesStore } from '../stores/quizzes.store';
-import { LEVELS, LEVEL_LABELS } from '../constants/levels';
+import { LEVEL_LABELS } from '../constants/levels';
 import { SUBJECT_LABELS } from '../constants/subjects';
-import type { Subject } from '../types/subject';
+import type { Level, Subject } from '../types/subject';
 
 export function ExamsPage() {
   const navigate = useNavigate();
   const { level: paramLevel, subject: paramSubject } = useParams();
   const activeProfile = useProfilesStore((s) => s.activeProfile);
+  const profiles = useProfilesStore((s) => s.profiles);
   const { subjects, quizzes, loadSubjects, loadQuizzes, isLoading } = useQuizzesStore();
 
-  const [selectedLevel, setSelectedLevel] = useState(paramLevel || activeProfile?.level || LEVELS[0]);
+  const [selectedLevel, setSelectedLevel] = useState<Level | ''>((paramLevel || activeProfile?.level || '') as Level | '');
   const [selectedSubject, setSelectedSubject] = useState<string | null>(paramSubject || null);
+
+  // Niveaux provenant uniquement des profils créés
+  const profileLevels = useMemo(() => {
+    const levels = profiles.map(p => p.level);
+    return [...new Set(levels)].sort();
+  }, [profiles]);
+
+  // Réinitialiser le niveau sélectionné si plus dans les profils
+  useEffect(() => {
+    if (selectedLevel && profileLevels.length > 0 && !profileLevels.includes(selectedLevel)) {
+      setSelectedLevel(profileLevels[0]);
+    }
+  }, [profileLevels, selectedLevel]);
 
   useEffect(() => {
     if (selectedLevel) loadSubjects(selectedLevel);
@@ -41,7 +55,7 @@ export function ExamsPage() {
           اختر المستوى
         </label>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-          {LEVELS.map((level) => (
+          {profileLevels.map((level) => (
             <button
               key={level}
               onClick={() => { setSelectedLevel(level); setSelectedSubject(null); }}
@@ -50,6 +64,11 @@ export function ExamsPage() {
               {LEVEL_LABELS[level]}
             </button>
           ))}
+          {profileLevels.length === 0 && (
+            <p style={{ color: 'var(--text-tertiary)', fontSize: '0.9rem', margin: 0 }}>
+              أنشئ ملفاً شخصياً أولاً
+            </p>
+          )}
         </div>
       </div>
 

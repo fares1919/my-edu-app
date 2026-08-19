@@ -41,3 +41,4 @@ schema.sql
 
 # IDE cache
 .understand-anything/
+.env*

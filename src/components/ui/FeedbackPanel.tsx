@@ -1,4 +1,5 @@
 import type { Question } from '../../types/question';
+import { Check, X, Clock, Info } from './Icons';
 
 interface FeedbackPanelProps {
   showFeedback: boolean;
@@ -40,10 +41,14 @@ export function FeedbackPanel({
           animation: 'fadeIn 0.3s ease',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-          <span style={{ fontSize: '1.5rem', lineHeight: 1 }}>
-            {lastCorrect ? '✅' : timeLeft === 0 ? '⏰' : '❌'}
-          </span>
+        <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
+          {lastCorrect ? (
+            <Check size={28} style={{ flexShrink: 0, color: 'var(--success-text)', marginTop: '2px' }} />
+          ) : timeLeft === 0 ? (
+            <Clock size={28} style={{ flexShrink: 0, color: 'var(--error-text)', marginTop: '2px' }} />
+          ) : (
+            <X size={28} style={{ flexShrink: 0, color: 'var(--error-text)', marginTop: '2px' }} />
+          )}
           <div style={{ flex: 1 }}>
             <p
               style={{
@@ -78,9 +83,13 @@ export function FeedbackPanel({
                   fontSize: '0.85rem',
                   color: 'var(--text-tertiary)',
                   margin: '4px 0 0 0',
+                  display: 'flex',
+                  alignItems: 'flex-start',
+                  gap: '6px',
                 }}
               >
-                💡 {displayQuestion.explanation}
+                <Info size={16} style={{ flexShrink: 0, marginTop: '2px', color: 'var(--info-text)' }} />
+                <span>{displayQuestion.explanation}</span>
               </p>
             )}
           </div>

@@ -1,6 +1,6 @@
 -- ============================================
 -- Supabase Schema — Edu Quiz App (complet)
--- Dernière mise à jour : 10/07/2026
+-- Dernière mise à jour : 11/07/2026
 -- ============================================
 
 -- 1. PROFILES
@@ -108,3 +108,15 @@ SELECT p.id AS profile_id, p.name AS profile_name, p.avatar, p.level,
 FROM profiles p LEFT JOIN sessions s ON s.profile_id = p.id
 GROUP BY p.id, p.name, p.avatar, p.level
 ORDER BY p.created_at ASC;
+
+-- 7. PARENTS
+CREATE TABLE IF NOT EXISTS parents (
+  id          TEXT PRIMARY KEY,
+  name        TEXT NOT NULL,
+  code        TEXT NOT NULL UNIQUE,
+  is_active   BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+ALTER TABLE parents ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Allow all on parents" ON parents FOR ALL USING (true) WITH CHECK (true);

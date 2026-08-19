@@ -1,9 +1,10 @@
 import { create } from 'zustand';
 import type { Profile, ProfileFormData } from '../types/profile';
+import type { Level } from '../types/subject';
 import { profileRepo, getActiveProfile, setActiveProfile } from '../services/db/repositories/profiles.repo';
 import { generateId } from '../utils/ids';
 import { nowISO } from '../utils/dates';
-import { syncProfileToCloud } from '../services/supabase/sync';
+import { syncProfileToCloud, getCloudProfiles } from '../services/supabase/sync';
 
 interface ProfilesState {
   profiles: Profile[];
@@ -25,11 +26,35 @@ export const useProfilesStore = create<ProfilesState>((set, get) => ({
   loadProfiles: async () => {
     set({ isLoading: true });
     try {
+      // Cloud-first : charger depuis Supabase
+      const cloudProfiles = await getCloudProfiles();
+      if (cloudProfiles.length > 0) {
+        // Mettre en cache dans IndexedDB
+        for (const cp of cloudProfiles) {
+          try {
+            await profileRepo.update({
+              id: cp.id,
+              name: cp.name,
+              level: cp.level as Level,
+              avatar: cp.avatar ?? undefined,
+              parentCode: undefined,
+              isActive: false,
+              createdAt: cp.createdAt,
+              updatedAt: cp.updatedAt,
+            } as Profile);
+          } catch { /* ignore — déjà synchro */ }
+        }
+        const profiles = await profileRepo.getAll();
+        set({ profiles, isLoading: false });
+        return;
+      }
+      // Fallback IndexedDB (hors ligne)
       const profiles = await profileRepo.getAll();
       set({ profiles, isLoading: false });
     } catch (err) {
       console.error('Failed to load profiles:', err);
-      set({ isLoading: false });
+      const profiles = await profileRepo.getAll();
+      set({ profiles, isLoading: false });
     }
   },
 

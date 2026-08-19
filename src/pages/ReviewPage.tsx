@@ -8,6 +8,7 @@ import type { QuizSession, SessionAnswer } from '../types/session';
 import type { Question } from '../types/question';
 import type { Quiz } from '../types/quiz';
 import { ROUTES } from '../constants/routes';
+import { CheckCircle, ArrowLeft, ArrowRight } from '../components/ui/Icons';
 
 /* ============================================================
    FlashCardData — une question + la réponse de l'utilisateur
@@ -63,9 +64,6 @@ const styles = {
     minHeight: '60vh',
     textAlign: 'center' as const,
     gap: '16px',
-  },
-  emptyIcon: {
-    fontSize: '3.5rem',
   },
   emptyText: {
     fontSize: '1.1rem',
@@ -359,9 +357,11 @@ export function ReviewPage() {
   if (total === 0) {
     return (
       <div style={styles.emptyState}>
-        <div style={styles.emptyIcon}>🎉</div>
+        <CheckCircle size={48} style={{ color: 'var(--accent-primary)' }} />
         <p style={styles.emptyText}>لا توجد بطاقات للمراجعة</p>
-        <Link to={ROUTES.HOME} style={styles.backLink}>← العودة للرئيسية</Link>
+        <Link to={ROUTES.HOME} style={styles.backLink}>
+          <ArrowLeft size={16} style={{ verticalAlign: 'middle' }} /> العودة للرئيسية
+        </Link>
       </div>
     );
   }
@@ -375,7 +375,7 @@ export function ReviewPage() {
       {/* ---- En-tête ---- */}
       <div style={styles.header}>
         <Link to={ROUTES.RESULT(sessionId!)} style={styles.backLink}>
-          ← النتيجة
+          <ArrowLeft size={16} style={{ verticalAlign: 'middle' }} /> النتيجة
         </Link>
         <h1 style={styles.headerTitle}>
           {quiz?.title ?? 'مراجعة'}
@@ -458,7 +458,7 @@ export function ReviewPage() {
           disabled={!hasPrev}
           aria-label="السابق"
         >
-          ← السابق
+          <ArrowLeft size={16} style={{ verticalAlign: 'middle' }} /> السابق
         </button>
 
         <button
@@ -475,7 +475,7 @@ export function ReviewPage() {
           disabled={!hasNext}
           aria-label="التالي"
         >
-          التالي →
+          التالي <ArrowRight size={16} style={{ verticalAlign: 'middle' }} />
         </button>
       </div>
 

@@ -10,7 +10,7 @@ export interface Repository<T> {
   remove(id: string): Promise<void>;
 }
 
-type TableName = 'profiles' | 'subjects' | 'quizzes' | 'questions' | 'sessions' | 'answers' | 'settings' | 'exports';
+type TableName = 'profiles' | 'subjects' | 'quizzes' | 'questions' | 'sessions' | 'answers' | 'settings' | 'exports' | 'admins' | 'parents';
 
 export function createRepository<T extends { id: string }>(
   storeName: TableName

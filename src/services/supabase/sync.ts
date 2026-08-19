@@ -321,3 +321,79 @@ export async function getCloudProfiles(): Promise<Array<{
     updatedAt: row.updated_at,
   }));
 }
+
+// ─── Parent sync ──────────────────────────────
+
+interface ParentRow {
+  id: string;
+  name: string;
+  code: string;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export async function syncParentToCloud(parent: {
+  id: string;
+  name: string;
+  code: string;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}): Promise<boolean> {
+  if (!supabase) return false;
+
+  try {
+    const payload: ParentRow = {
+      id: parent.id,
+      name: parent.name,
+      code: parent.code,
+      is_active: parent.isActive,
+      created_at: parent.createdAt,
+      updated_at: parent.updatedAt,
+    };
+
+    const { error } = await supabase
+      .from('parents')
+      .upsert(payload);
+
+    if (error) {
+      console.error('❌ Erreur sync parent:', error);
+      return false;
+    }
+    return true;
+  } catch (err) {
+    console.error('❌ Erreur sync parent:', err);
+    return false;
+  }
+}
+
+export async function getCloudParents(): Promise<Array<{
+  id: string;
+  name: string;
+  code: string;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}>> {
+  if (!supabase) return [];
+
+  const { data, error } = await supabase
+    .from('parents')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    console.error('❌ Erreur chargement cloud parents:', error);
+    return [];
+  }
+
+  return (data || []).map((row: any) => ({
+    id: row.id,
+    name: row.name,
+    code: row.code,
+    isActive: row.is_active,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  }));
+}

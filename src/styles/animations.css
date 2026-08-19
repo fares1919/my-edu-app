@@ -68,6 +68,12 @@
   100% { transform: scale(1); }
 }
 
+/* ---- Shimmer (for progress bar gradient) ---- */
+@keyframes shimmer {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
 /* ---- Circle SVG Progress (for the arc draw) ---- */
 @keyframes drawCircle {
   from { stroke-dashoffset: var(--circle-max-offset, 565.48); }

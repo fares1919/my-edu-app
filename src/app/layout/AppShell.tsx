@@ -14,7 +14,12 @@ export function AppShell({ children }: AppShellProps) {
   const isOffline = useAppStore((s) => s.isOffline);
   const sidebarOpen = useUiStore((s) => s.sidebarOpen);
   const toggleSidebar = useUiStore((s) => s.toggleSidebar);
+  const closeSidebar = useUiStore((s) => s.closeSidebar);
   const location = useLocation();
+
+  // Pages sans header/sidebar (landing, auth)
+  const isFullPage = location.pathname === '/' || location.pathname === '/landing'
+    || location.pathname.startsWith('/admin/') || location.pathname.startsWith('/parent/');
 
   if (initState === 'loading' && !isReady) {
     return (
@@ -34,8 +39,12 @@ export function AppShell({ children }: AppShellProps) {
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: 'var(--surface-page)' }}>
-      {/* Header */}
-      <header className="sticky top-0 z-40"
+      {isFullPage ? (
+        children
+      ) : (
+        <>
+          {/* Header */}
+          <header className="sticky top-0 z-40"
         style={{
           background: 'var(--surface-card)',
           borderBottom: '1px solid var(--border-default)',
@@ -78,6 +87,7 @@ export function AppShell({ children }: AppShellProps) {
           <nav className="space-y-1" aria-label="القائمة الرئيسية">
             <SidebarLink to={ROUTES.HOME} label="الرئيسية" icon="home" current={location.pathname} />
             <SidebarLink to={ROUTES.PROFILES} label="الملفات الشخصية" icon="profile" current={location.pathname} />
+            <SidebarLink to={ROUTES.CHILD_DASHBOARD} label="لوحة الطفل" icon="child" current={location.pathname} />
             <SidebarLink to={ROUTES.DASHBOARD} label="لوحة الأهل" icon="dashboard" current={location.pathname} />
             <SidebarLink to={ROUTES.EXAMS} label="الاختبارات" icon="exam" current={location.pathname} />
             <SidebarLink to="/quiz-manage" label="إدارة الأسئلة" icon="edit" current={location.pathname} />
@@ -120,16 +130,17 @@ export function AppShell({ children }: AppShellProps) {
                 </button>
               </div>
               <nav className="space-y-1" aria-label="القائمة الرئيسية">
-                <SidebarLink to={ROUTES.HOME} label="الرئيسية" icon="home" current={location.pathname} />
-                <SidebarLink to={ROUTES.PROFILES} label="الملفات الشخصية" icon="profile" current={location.pathname} />
-                <SidebarLink to={ROUTES.DASHBOARD} label="لوحة الأهل" icon="dashboard" current={location.pathname} />
-                <SidebarLink to={ROUTES.EXAMS} label="الاختبارات" icon="exam" current={location.pathname} />
-                <SidebarLink to="/quiz-manage" label="إدارة الأسئلة" icon="edit" current={location.pathname} />
-                <SidebarLink to={ROUTES.STATS} label="الإحصائيات" icon="stats" current={location.pathname} />
-                <SidebarLink to={ROUTES.MEDALS} label="الميداليات" icon="medal" current={location.pathname} />
-                <SidebarLink to={ROUTES.IMPORT} label="استيراد" icon="import" current={location.pathname} />
-                <SidebarLink to={ROUTES.EXPORT} label="تصدير" icon="export" current={location.pathname} />
-                <SidebarLink to={ROUTES.SETTINGS} label="الإعدادات" icon="settings" current={location.pathname} />
+                <SidebarLink to={ROUTES.HOME} label="الرئيسية" icon="home" current={location.pathname} onClick={closeSidebar} />
+                <SidebarLink to={ROUTES.PROFILES} label="الملفات الشخصية" icon="profile" current={location.pathname} onClick={closeSidebar} />
+                <SidebarLink to={ROUTES.CHILD_DASHBOARD} label="لوحة الطفل" icon="child" current={location.pathname} onClick={closeSidebar} />
+                <SidebarLink to={ROUTES.DASHBOARD} label="لوحة الأهل" icon="dashboard" current={location.pathname} onClick={closeSidebar} />
+                <SidebarLink to={ROUTES.EXAMS} label="الاختبارات" icon="exam" current={location.pathname} onClick={closeSidebar} />
+                <SidebarLink to="/quiz-manage" label="إدارة الأسئلة" icon="edit" current={location.pathname} onClick={closeSidebar} />
+                <SidebarLink to={ROUTES.STATS} label="الإحصائيات" icon="stats" current={location.pathname} onClick={closeSidebar} />
+                <SidebarLink to={ROUTES.MEDALS} label="الميداليات" icon="medal" current={location.pathname} onClick={closeSidebar} />
+                <SidebarLink to={ROUTES.IMPORT} label="استيراد" icon="import" current={location.pathname} onClick={closeSidebar} />
+                <SidebarLink to={ROUTES.EXPORT} label="تصدير" icon="export" current={location.pathname} onClick={closeSidebar} />
+                <SidebarLink to={ROUTES.SETTINGS} label="الإعدادات" icon="settings" current={location.pathname} onClick={closeSidebar} />
               </nav>
             </aside>
           </>
@@ -140,6 +151,8 @@ export function AppShell({ children }: AppShellProps) {
           {children}
         </main>
       </div>
+    </>
+      )}
     </div>
   );
 }
@@ -150,14 +163,16 @@ interface SidebarLinkProps {
   label: string;
   icon: string;
   current: string;
+  onClick?: () => void;
 }
 
-function SidebarLink({ to, label, icon, current }: SidebarLinkProps) {
+function SidebarLink({ to, label, icon, current, onClick }: SidebarLinkProps) {
   const isActive = current === to || current.startsWith(to + '/');
 
   return (
     <Link
       to={to}
+      onClick={onClick}
       className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium no-underline transition-all duration-150"
       style={{
         background: isActive ? 'var(--nav-active-bg)' : 'transparent',
@@ -180,6 +195,7 @@ function SidebarLink({ to, label, icon, current }: SidebarLinkProps) {
 // ─── Icons ───────────────────────────────────────────────────
 function SidebarIcon({ name }: { name: string }) {
   const icons: Record<string, React.ReactNode> = {
+    child: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8a3 3 0 100-6 3 3 0 000 6zM5.5 20a2.5 2.5 0 017 0m0 0a2.5 2.5 0 017 0m-7 0V12m0 0h3m-3 0H9m9 8v-4a4 4 0 00-4-4h-4a4 4 0 00-4 4v4" /></svg>,
     home: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>,
     profile: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>,
     dashboard: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z" /></svg>,

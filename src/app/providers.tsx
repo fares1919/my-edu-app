@@ -26,6 +26,9 @@ export function AppProviders({ children }: AppProvidersProps) {
         await getDb();
         // Pré-remplir les matières si empty
         await seedSubjectsIfEmpty();
+        // Créer le compte admin par défaut si nécessaire
+        const { seedDefaultAdmin } = await import('../services/db/repositories/admins.repo');
+        await seedDefaultAdmin();
         // Charger le profil actif
         await loadActiveProfile();
         await loadProfiles();

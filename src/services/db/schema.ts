@@ -4,8 +4,10 @@ import type { Question } from '../../types/question';
 import type { QuizSession, SessionAnswer } from '../../types/session';
 import type { ExportLog } from '../../types/export';
 
+import type { AdminUser, ParentUser } from '../../types/auth';
+
 export const DB_NAME = 'edu_qcm_app';
-export const DB_VERSION = 1;
+export const DB_VERSION = 2;
 
 export interface SubjectEntity {
   id: string;
@@ -94,6 +96,21 @@ export interface DbSchema {
       by_profileId: string;
       by_generatedAt: string;
       by_profileId_generatedAt: [string, string];
+    };
+  };
+  admins: {
+    key: string;
+    value: AdminUser;
+    indexes: {
+      by_username: string;
+    };
+  };
+  parents: {
+    key: string;
+    value: ParentUser;
+    indexes: {
+      by_code: string;
+      by_isActive: boolean;
     };
   };
 }
